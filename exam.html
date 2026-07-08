@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Proyecto Final - Huertas TIC</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Huertas TIC</div>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="curso.html">Curso</a>
+      <a href="plantar.html">🌱 ¿Qué puedo sembrar?</a>
+      <a href="forum.html">Foro</a>
+      <a id="profileLink" href="#">Perfil</a>
+      <a id="logoutBtn" href="#">Cerrar sesión</a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="brand-mini">Proyecto Final</div>
+    <div class="actions">
+      <button id="themeToggle" class="btn" aria-label="Cambiar tema"><i class="fa-solid fa-moon"></i></button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="card-head"><span class="icon-circle clay"><i class="fa-solid fa-flag-checkered"></i></span><h1 style="margin:0">Proyecto Final</h1></div>
+    <p class="small" style="margin-bottom:22px">Entrega un único enlace donde se encuentren todas las evidencias de tu huerta inteligente.</p>
+
+    <section class="card" style="max-width:640px">
+      <h3 style="margin-top:0">El enlace debe contener</h3>
+      <ul class="resources" style="padding-left:0;list-style:none;margin:0">
+        <li style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="icon-circle sm"><i class="fa-solid fa-file-lines"></i></span> Informe final en PDF</li>
+        <li style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="icon-circle sm gold"><i class="fa-solid fa-camera"></i></span> Evidencias fotográficas</li>
+        <li style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="icon-circle sm clay"><i class="fa-solid fa-video"></i></span> Video del proyecto</li>
+        <li style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="icon-circle sm"><i class="fa-solid fa-code"></i></span> Código fuente (si aplica)</li>
+        <li style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="icon-circle sm gold"><i class="fa-solid fa-chart-simple"></i></span> Presentación</li>
+        <li style="display:flex;align-items:center;gap:10px"><span class="icon-circle sm clay"><i class="fa-solid fa-folder-open"></i></span> Archivos adicionales</li>
+      </ul>
+    </section>
+
+    <section class="card" style="max-width:640px;margin-top:20px">
+      <h3 style="margin-top:0">Enlace del proyecto</h3>
+      <input type="url" id="projectLink" placeholder="https://drive.google.com/...">
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary" onclick="saveProject()"><i class="fa-solid fa-paper-plane"></i>&nbsp; Guardar entrega</button>
+      </div>
+
+      <div id="savedLink" style="display:none;margin-top:20px;padding:16px;background:var(--paper-tint);border-radius:var(--radius-sm)">
+        <div class="row" style="margin-bottom:6px"><i class="fa-solid fa-circle-check" style="color:var(--leaf)"></i><strong>Entrega registrada</strong></div>
+        <p class="small" style="margin:0 0 4px">Enlace enviado:</p>
+        <a id="link" target="_blank" style="color:var(--leaf-dark);word-break:break-all"></a>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function saveProject(){
+      let url = document.getElementById("projectLink").value.trim();
+      if(url === ""){ alert("Ingrese un enlace."); return; }
+      if(!url.startsWith("http")){ alert("Ingrese un enlace válido."); return; }
+      localStorage.setItem("finalProjectLink", url);
+      loadProject();
+      alert("Proyecto enviado correctamente.");
+    }
+    function loadProject(){
+      let url = localStorage.getItem("finalProjectLink");
+      if(url){
+        document.getElementById("savedLink").style.display = "block";
+        document.getElementById("link").href = url;
+        document.getElementById("link").innerHTML = url;
+        document.getElementById("projectLink").value = url;
+      }
+    }
+    window.addEventListener('DOMContentLoaded', loadProject);
+  </script>
+</body>
+</html>

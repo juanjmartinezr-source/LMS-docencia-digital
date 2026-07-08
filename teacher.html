@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Perfil docente - Huertas TIC</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Huertas TIC</div>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="curso.html">Curso</a>
+      <a href="plantar.html">🌱 ¿Qué puedo sembrar?</a>
+      <a href="forum.html">Foro</a>
+      <a class="active" href="teacher.html">Perfil docente</a>
+      <a id="logoutBtn" href="#">Cerrar sesión</a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="brand-mini">Perfil docente</div>
+    <div class="actions">
+      <button id="themeToggle" class="btn" aria-label="Cambiar tema"><i class="fa-solid fa-moon"></i></button>
+    </div>
+  </header>
+
+  <main class="main">
+    <h1><i class="fa-solid fa-chalkboard-user" style="color:var(--leaf);font-size:.8em;margin-right:10px"></i>Panel docente</h1>
+    <p class="small">Crea, edita y elimina módulos, y adjunta recursos (archivos) a cada uno. Los archivos se guardan en LocalStorage como data URLs — una simulación de subida para un sitio estático.</p>
+
+    <section class="card" style="max-width:560px">
+      <div class="card-head"><span class="icon-circle"><i class="fa-solid fa-layer-group"></i></span><h2>Crear módulo</h2></div>
+      <form id="moduleForm">
+        <label>Título <input id="mTitle" required></label>
+        <label>Descripción <textarea id="mDesc"></textarea></label>
+        <div class="row" style="margin-top:16px">
+          <button class="btn primary" type="submit">Crear módulo</button>
+          <button id="resetModules" type="button" class="btn">Resetear módulos (cargar desde JSON)</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="modulesList" class="grid" style="margin-top:22px">
+      <!-- módulos renderizados aquí -->
+    </section>
+
+    <section class="card" style="margin-top:22px">
+      <div class="card-head"><span class="icon-circle gold"><i class="fa-solid fa-cloud-arrow-down"></i></span><h3>Exportar / Guardar</h3></div>
+      <p class="small">Exporta los módulos actuales a un archivo JSON para descargar o editar fuera de la aplicación.</p>
+      <div class="row" style="margin-top:12px">
+        <button id="exportBtn" class="btn">Descargar módulos (JSON)</button>
+        <button id="clearStorage" class="btn danger">Limpiar módulos guardados (LocalStorage)</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/teacher.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

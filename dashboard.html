@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard - Huertas TIC</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Huertas TIC</div>
+    <nav>
+      <a href="dashboard.html" class="active">Dashboard</a>
+      <a href="curso.html">Curso</a>
+      <a href="plantar.html">🌱 ¿Qué puedo sembrar?</a>
+      <a href="forum.html">Foro</a>
+      <a id="profileLink" href="#">Perfil</a>
+      <a id="logoutBtn" href="#">Cerrar sesión</a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="search">
+      <input id="search" placeholder="Buscar..." />
+    </div>
+    <div class="actions">
+      <button id="themeToggle" class="btn" aria-label="Cambiar tema"><i class="fa-solid fa-moon"></i></button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="welcome">
+      <h1 id="welcomeTitle">Bienvenido</h1>
+      <p id="welcomeSub" class="small"><i class="fa-solid fa-seedling" style="color:var(--leaf)"></i>&nbsp; Tu huerta digital va creciendo — progreso: <span id="progressPercent" style="font-family:var(--font-mono);color:var(--leaf);font-weight:600">0%</span></p>
+      <div style="height:8px;border-radius:999px;background:var(--paper-tint);overflow:hidden;max-width:420px;margin-top:10px">
+        <div id="progressBar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--leaf),var(--sprout));border-radius:999px;transition:width .6s ease"></div>
+      </div>
+    </section>
+
+    <section class="grid" style="margin-top:24px">
+      <div class="card">
+        <div class="card-head"><span class="icon-circle"><i class="fa-solid fa-list-check"></i></span><h3>Actividades</h3></div>
+        <ul id="activitiesList">
+          <li>Cargando actividades...</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="icon-circle gold"><i class="fa-solid fa-bullhorn"></i></span><h3>Últimos anuncios</h3></div>
+        <ul id="announcements">
+          <li>No hay anuncios aún.</li>
+          <li>Diseñar, implementar y evaluar una huerta urbana sostenible mediante el uso de metodologías activas e integración de herramientas TIC, promoviendo el pensamiento crítico, la innovación y la responsabilidad ambiental.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="icon-circle clay"><i class="fa-solid fa-flag-checkered"></i></span><h3>Examen final</h3></div>
+        <p class="small">Accede al examen desde el curso.</p>
+        <a href="curso.html#examen" class="btn primary">Ir al examen</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Dashboard pequeño
+    const user = getCurrentUser();
+    if (!user) location.href = 'login.html';
+
+    document.getElementById('welcomeTitle').textContent = `Hola, ${user.name || user.username}`;
+    const progressValue = user.progress?.percent || 0;
+    document.getElementById('progressPercent').textContent = `${progressValue}%`;
+    const progressBarEl = document.getElementById('progressBar');
+    if (progressBarEl) setTimeout(() => { progressBarEl.style.width = `${progressValue}%`; }, 100);
+
+    // Actividades mock
+    const activities = [
+      { title: "Leer anuncio inicial", done: true },
+      { title: "Ver Módulo 1", done: false },
+      { title: "Completar actividad Módulo 2", done: false }
+    ];
+    const list = document.getElementById('activitiesList');
+    list.innerHTML = '';
+    activities.forEach(a => {
+      const li = document.createElement('li');
+      li.textContent = `${a.done ? '✅' : '⏳'} ${a.title}`;
+      list.appendChild(li);
+    });
+  </script>
+</body>
+</html>

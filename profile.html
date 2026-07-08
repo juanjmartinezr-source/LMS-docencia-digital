@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Perfil | Huertas TIC LMS</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+</head>
+
+<body>
+
+<div class="profile-container">
+
+  <div class="profile-cover">
+    <a href="dashboard.html" class="btn" style="position:absolute;left:24px;top:20px">← Dashboard</a>
+    <div class="profile-avatar">
+      <img src="https://i.pravatar.cc/200" id="photo">
+    </div>
+  </div>
+
+  <div class="profile-body">
+    <h1 id="studentName">Estudiante</h1>
+    <p class="subtitle">Huertas TIC LMS</p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head"><span class="icon-circle"><i class="fa-solid fa-user"></i></span><h3>Información Personal</h3></div>
+        <label>Nombre</label>
+        <input id="name">
+        <label>Correo</label>
+        <input id="email">
+        <label>Programa</label>
+        <input id="program">
+        <div class="row" style="margin-top:16px">
+          <button class="btn primary" onclick="saveProfile()">Guardar Cambios</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="icon-circle clay"><i class="fa-solid fa-flag-checkered"></i></span><h3>Proyecto Final</h3></div>
+        <p id="projectStatus" class="small">Sin entregar.</p>
+        <a href="exam.html"><button class="btn primary" type="button">Ir al Proyecto Final</button></a>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="icon-circle gold"><i class="fa-solid fa-comments"></i></span><h3>Foro</h3></div>
+        <p class="small">Participa compartiendo tus experiencias durante el curso.</p>
+        <a href="forum.html"><button class="btn primary" type="button">Ir al Foro</button></a>
+      </div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="stat-block"><h2>12</h2><p>Módulos</p></div>
+      <div class="stat-block"><h2>80%</h2><p>Progreso</p></div>
+      <div class="stat-block"><h2>4</h2><p>Publicaciones</p></div>
+      <div class="stat-block"><h2>1</h2><p>Proyecto</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function loadProfile(){
+  let profile=JSON.parse(localStorage.getItem("profile"))||{};
+  document.getElementById("name").value=profile.name||"";
+  document.getElementById("email").value=profile.email||"";
+  document.getElementById("program").value=profile.program||"";
+  document.getElementById("studentName").innerHTML=profile.name||"Estudiante";
+
+  let project=localStorage.getItem("finalProjectLink");
+  if(project){
+    document.getElementById("projectStatus").innerHTML='<i class="fa-solid fa-circle-check" style="color:var(--leaf)"></i> Proyecto entregado.';
+  }else{
+    document.getElementById("projectStatus").innerHTML='<i class="fa-solid fa-circle-exclamation" style="color:var(--clay)"></i> Proyecto pendiente.';
+  }
+}
+
+function saveProfile(){
+  let profile={
+    name:document.getElementById("name").value,
+    email:document.getElementById("email").value,
+    program:document.getElementById("program").value
+  };
+  localStorage.setItem("profile",JSON.stringify(profile));
+  document.getElementById("studentName").innerHTML=profile.name;
+  alert("Perfil actualizado correctamente.");
+}
+
+window.onload=loadProfile;
+</script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Curso - Huertas TIC</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Huertas TIC</div>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a class="active" href="curso.html">Curso</a>
+      <a href="plantar.html">🌱 ¿Qué puedo sembrar?</a>
+      <a href="forum.html">Foro</a>
+      <a id="profileLink" href="#">Perfil</a>
+      <a id="logoutBtn" href="#">Cerrar sesión</a>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="brand-mini">Módulos</div>
+    <div class="actions">
+      <button id="themeToggle" class="btn" aria-label="Cambiar tema"><i class="fa-solid fa-moon"></i></button>
+    </div>
+  </header>
+
+  <main class="main">
+    <h1>Curso: Huertas TIC Colombianas</h1>
+    <p class="small" style="margin-top:-8px;margin-bottom:24px">Cinco módulos, cada uno con recursos para revisar antes y durante la práctica en huerta.</p>
+    <section id="modules" class="grid">
+      <!-- Módulos cargados por JS -->
+    </section>
+    <section id="examen" class="card" style="margin-top:22px">
+      <div class="card-head"><span class="icon-circle clay"><i class="fa-solid fa-flag-checkered"></i></span><h2>Examen final</h2></div>
+      <p>Adjunta toda la evidencia relacionada con la huerta inteligente.</p>
+      <a href="exam.html" class="btn primary">Presentar examen</a>
+    </section>
+  </main>
+
+  <!-- Modal de recursos (agregar al final de body) -->
+  <div id="resourceModal" class="resource-modal" aria-hidden="true" style="display:none;align-items:center;justify-content:center;position:fixed;inset:0;z-index:2000;">
+    <div id="modalBackdrop" style="position:absolute;inset:0;background:rgba(0,0,0,0.5)"></div>
+    <div class="resource-modal__panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle" style="position:relative;max-width:1000px;width:96%;max-height:90vh;overflow:auto;padding:20px;z-index:2010;">
+      <header class="resource-modal__header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h2 id="modalTitle">Recursos</h2>
+        <button id="closeModal" class="btn">Cerrar</button>
+      </header>
+      <main id="modalContent" class="resource-modal__content">
+        <!-- contenido dinámico -->
+      </main>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  // Curso: muestra recursos de cualquier módulo en modal; previsualiza imágenes, PDF y YouTube, otros abren en pestaña
+  document.addEventListener('DOMContentLoaded', async () => {
+    async function loadModulesJson(){
+      try{
+        const res = await fetch('json/modules.json');
+        if(!res.ok) throw new Error('No modules');
+        return await res.json();
+      }catch(e){
+        console.error(e);
+        return [];
+      }
+    }
+
+    const modules = await loadModulesJson();
+    const container = document.getElementById('modules');
+    container.innerHTML = '';
+
+    modules.forEach(m => {
+      const el = document.createElement('article');
+      el.className = 'card module';
+      // show number of resources
+      const count = (m.resources||[]).length;
+      el.innerHTML = `<h3>${escapeHtml(m.title)}</h3><p>${escapeHtml(m.description)}</p><div class="row" style="margin-top:8px"><a class="btn view-res" data-id="${m.id}" href="#">Ver recursos (${count})</a></div>`;
+      container.appendChild(el);
+    });
+
+    // modal elements
+    const modal = document.getElementById('resourceModal');
+    const modalContent = document.getElementById('modalContent');
+    const closeModal = document.getElementById('closeModal');
+    const backdrop = document.getElementById('modalBackdrop');
+
+    function openModal(){
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden','false');
+      document.body.style.overflow = 'hidden';
+    }
+    function close(){
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden','true');
+      modalContent.innerHTML = '';
+      document.body.style.overflow = '';
+    }
+    closeModal.addEventListener('click', close);
+    backdrop.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => { if(e.key === 'Escape') close(); });
+
+    // helpers
+    function isImage(url){ return /\.(png|jpe?g|gif|webp|svg)(?:[?#].*)?$/i.test(url); }
+    function isPDF(url){ return /\.(pdf)(?:[?#].*)?$/i.test(url); }
+    function isYouTube(url){ return /youtube\.com|youtu\.be/i.test(url); }
+    function isOffice(url){ return /\.(pptx|ppt|docx|doc|xlsx|xls)(?:[?#].*)?$/i.test(url); }
+
+    function normalizeUrl(filename){
+      if(!filename) return '';
+      // already a full URL
+      if(/^https?:\/\//i.test(filename)) return filename;
+      // filename likely refers to a repo file at root; create raw.githubusercontent URL
+      // encode path correctly
+      const encoded = encodeURI(filename.replace(/\\s/g,'%20'));
+      return `https://raw.githubusercontent.com/juanjmartinezr-source/huertas-tic-lms/main/${encoded}`;
+    }
+
+    // container click: open resources modal for any module
+    container.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.view-res');
+      if(!btn) return;
+      ev.preventDefault();
+      const id = Number(btn.dataset.id);
+      const mod = modules.find(x => Number(x.id) === id);
+      if(!mod) return alert('Módulo no encontrado');
+
+      modalContent.innerHTML = '';
+      if(!mod.resources || !mod.resources.length){
+        modalContent.innerHTML = '<p class="small">No hay recursos para este módulo.</p>';
+        openModal();
+        return;
+      }
+
+      mod.resources.forEach((r, idx) => {
+        const row = document.createElement('div');
+        row.className = 'resource-item';
+        row.style.display = 'flex'; row.style.gap = '12px'; row.style.alignItems = 'flex-start'; row.style.marginBottom = '12px';
+
+        const url = normalizeUrl(r.filename || r.url || '');
+
+        const meta = document.createElement('div');
+        meta.style.flex = '1';
+        meta.innerHTML = `<div><strong>${escapeHtml(r.title || r.filename || 'Recurso')}</strong></div>
+                          <div class="small" style="margin-top:6px">${escapeHtml(r.filename || '')}</div>
+                          <div class="resource-actions" style="margin-top:8px">
+                            <button class="btn preview" data-url="${encodeURI(url)}">Previsualizar</button>
+                            <button class="btn open" data-url="${encodeURI(url)}">Abrir en pestaña</button>
+                          </div>`;
+
+        const thumb = document.createElement('div');
+        thumb.style.width = '140px'; thumb.style.height = '90px'; thumb.style.borderRadius = '6px'; thumb.style.overflow='hidden'; thumb.style.flex='0 0 140px';
+        if(isImage(url)){
+          const img = document.createElement('img'); img.src = url; img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover'; thumb.appendChild(img);
+        } else {
+          thumb.style.background = 'linear-gradient(180deg, rgba(0,0,0,0.03), rgba(0,0,0,0.02))';
+          thumb.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;color:var(--muted)">${escapeHtml((r.type||'Documento').toString())}</div>`;
+        }
+
+        row.appendChild(thumb);
+        row.appendChild(meta);
+        modalContent.appendChild(row);
+
+        const previewBtn = meta.querySelector('.preview');
+        const openBtn = meta.querySelector('.open');
+
+        previewBtn.addEventListener('click', () => {
+          const previewArea = row.querySelector('.resource-preview');
+          // remove previous inline preview if any
+          let existing = row.querySelector('iframe, img');
+          if(existing) existing.remove();
+
+          if(!url){ alert('URL inválida'); return; }
+          if(isImage(url)){
+            const img = document.createElement('img'); img.src = url; img.style.maxWidth='400px'; img.style.maxHeight='60vh'; img.style.objectFit='contain'; row.appendChild(img);
+          } else if(isPDF(url)){
+            const iframe = document.createElement('iframe'); iframe.src = url; iframe.style.width='100%'; iframe.style.height='600px'; iframe.style.border='0'; row.appendChild(iframe);
+          } else if(isYouTube(url)){
+            const vid = (function(u){ try{ const uu = new URL(u); if(uu.hostname.includes('youtu.be')) return uu.pathname.slice(1); if(uu.hostname.includes('youtube.com')) return uu.searchParams.get('v'); }catch(e){return null;} return null; })(url);
+            if(vid){
+              const iframe = document.createElement('iframe'); iframe.src = `https://www.youtube.com/embed/${vid}`; iframe.width='100%'; iframe.height='480'; iframe.frameBorder='0'; row.appendChild(iframe);
+            } else {
+              window.open(url,'_blank');
+            }
+          } else if(isOffice(url)){
+            // embed via Office viewer
+            const viewer = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`;
+            const iframe = document.createElement('iframe'); iframe.src = viewer; iframe.style.width='100%'; iframe.style.height='600px'; iframe.style.border='0'; row.appendChild(iframe);
+          } else {
+            // fallback: open in new tab
+            window.open(url,'_blank');
+          }
+        });
+
+        openBtn.addEventListener('click', () => {
+          if(!url) return alert('URL inválida');
+          window.open(url, '_blank');
+        });
+
+      });
+
+      openModal();
+    });
+
+    function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+  });
+  </script>
+</body>
+</html>
