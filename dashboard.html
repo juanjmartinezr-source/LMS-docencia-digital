@@ -61,7 +61,7 @@
 
       <div class="card">
         <div class="card-head"><span class="icon-circle clay"><i class="fa-solid fa-flag-checkered"></i></span><h3>Examen final</h3></div>
-        <p class="small">Accede al examen desde el curso.</p>
+        <p id="examStatus" class="small">Accede al examen desde el curso.</p>
         <a href="curso.html#examen" class="btn primary">Ir al examen</a>
       </div>
     </section>
@@ -70,29 +70,52 @@
   <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
   <script>
-    // Dashboard pequeño
+    // Dashboard: progreso real = módulos abiertos en curso.html + entrega del proyecto final
     const user = getCurrentUser();
     if (!user) location.href = 'login.html';
 
     document.getElementById('welcomeTitle').textContent = `Hola, ${user.name || user.username}`;
-    const progressValue = user.progress?.percent || 0;
-    document.getElementById('progressPercent').textContent = `${progressValue}%`;
-    const progressBarEl = document.getElementById('progressBar');
-    if (progressBarEl) setTimeout(() => { progressBarEl.style.width = `${progressValue}%`; }, 100);
 
-    // Actividades mock
-    const activities = [
-      { title: "Leer anuncio inicial", done: true },
-      { title: "Ver Módulo 1", done: false },
-      { title: "Completar actividad Módulo 2", done: false }
-    ];
-    const list = document.getElementById('activitiesList');
-    list.innerHTML = '';
-    activities.forEach(a => {
-      const li = document.createElement('li');
-      li.textContent = `${a.done ? '✅' : '⏳'} ${a.title}`;
-      list.appendChild(li);
-    });
+    async function loadModulesForDashboard(){
+      try{
+        const res = await fetch('json/modules.json');
+        if(!res.ok) throw new Error('No modules');
+        return await res.json();
+      }catch(e){
+        console.error(e);
+        return [];
+      }
+    }
+
+    (async () => {
+      const modules = await loadModulesForDashboard();
+      const summary = getProgressSummary(modules.length);
+
+      document.getElementById('progressPercent').textContent = `${summary.percent}%`;
+      const progressBarEl = document.getElementById('progressBar');
+      if (progressBarEl) setTimeout(() => { progressBarEl.style.width = `${summary.percent}%`; }, 100);
+
+      // Actividades: un ítem por módulo (visto / pendiente) + la entrega del proyecto final
+      const list = document.getElementById('activitiesList');
+      list.innerHTML = '';
+      modules.forEach(m => {
+        const done = isModuleViewed(m.id);
+        const li = document.createElement('li');
+        li.innerHTML = `<i class="fa-solid ${done ? 'fa-circle-check' : 'fa-circle'}" style="color:${done ? 'var(--leaf)' : 'var(--muted)'}"></i>&nbsp; ${m.title}`;
+        list.appendChild(li);
+      });
+      const projLi = document.createElement('li');
+      projLi.innerHTML = `<i class="fa-solid ${summary.projectSubmitted ? 'fa-circle-check' : 'fa-circle'}" style="color:${summary.projectSubmitted ? 'var(--leaf)' : 'var(--muted)'}"></i>&nbsp; Entregar proyecto final`;
+      list.appendChild(projLi);
+
+      // Tarjeta de examen: refleja si ya se entregó
+      const examCard = document.getElementById('examStatus');
+      if(examCard){
+        examCard.innerHTML = summary.projectSubmitted
+          ? '<i class="fa-solid fa-circle-check" style="color:var(--leaf)"></i> Ya entregaste tu proyecto final.'
+          : `Has visto ${summary.viewedCount} de ${summary.totalModules} módulos. Accede al examen desde el curso.`;
+      }
+    })();
   </script>
 </body>
 </html>

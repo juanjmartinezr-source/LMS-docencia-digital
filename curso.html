@@ -77,16 +77,21 @@
 
     const modules = await loadModulesJson();
     const container = document.getElementById('modules');
-    container.innerHTML = '';
 
-    modules.forEach(m => {
-      const el = document.createElement('article');
-      el.className = 'card module';
-      // show number of resources
-      const count = (m.resources||[]).length;
-      el.innerHTML = `<h3>${escapeHtml(m.title)}</h3><p>${escapeHtml(m.description)}</p><div class="row" style="margin-top:8px"><a class="btn view-res" data-id="${m.id}" href="#">Ver recursos (${count})</a></div>`;
-      container.appendChild(el);
-    });
+    function renderModuleCards(){
+      container.innerHTML = '';
+      modules.forEach(m => {
+        const el = document.createElement('article');
+        el.className = 'card module';
+        // show number of resources
+        const count = (m.resources||[]).length;
+        const viewed = (typeof isModuleViewed === 'function') && isModuleViewed(m.id);
+        const badge = viewed ? `<span class="chip leaf"><i class="fa-solid fa-check"></i> Visto</span>` : '';
+        el.innerHTML = `<h3>${escapeHtml(m.title)}</h3><p>${escapeHtml(m.description)}</p><div class="row" style="margin-top:8px;justify-content:space-between"><a class="btn view-res" data-id="${m.id}" href="#">Ver recursos (${count})</a>${badge}</div>`;
+        container.appendChild(el);
+      });
+    }
+    renderModuleCards();
 
     // modal elements
     const modal = document.getElementById('resourceModal');
@@ -133,6 +138,11 @@
       const id = Number(btn.dataset.id);
       const mod = modules.find(x => Number(x.id) === id);
       if(!mod) return alert('Módulo no encontrado');
+
+      if(typeof markModuleViewed === 'function'){
+        markModuleViewed(mod.id);
+        renderModuleCards();
+      }
 
       modalContent.innerHTML = '';
       if(!mod.resources || !mod.resources.length){

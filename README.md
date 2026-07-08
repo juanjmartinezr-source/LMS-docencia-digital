@@ -19,8 +19,8 @@ La identidad visual del sitio ("raíz + circuito") sigue el mismo hilo: paleta d
 ## Qué puede hacer cada rol
 
 **Estudiante**
-- Revisar el Dashboard con su progreso y anuncios del curso.
-- Recorrer los 5 módulos del curso y consultar sus recursos (PDF, video, presentaciones, enlaces).
+- Revisar el Dashboard con su progreso real y anuncios del curso: el porcentaje se calcula automáticamente según cuántos de los 5 módulos ha abierto y si ya entregó el proyecto final (no es un valor fijo).
+- Recorrer los 5 módulos del curso y consultar sus recursos (PDF, video, presentaciones, enlaces); cada módulo se marca como "Visto" al abrirlo.
 - Usar **"¿Qué puedo sembrar?"**: ingresa altitud, temperatura y humedad de su terreno y la herramienta recomienda cultivos viables (y explica por qué otros no lo son) contra una base de datos de cultivos colombianos (tomate, papa, café, maíz, cacao, aguacate, yuca, lechuga).
 - Participar en el Foro compartiendo avances y fotos de su huerta.
 - Entregar el Proyecto Final como un único enlace con todas sus evidencias (informe, fotos, video, presentación).

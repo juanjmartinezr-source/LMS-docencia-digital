@@ -70,6 +70,7 @@
       if(url === ""){ alert("Ingrese un enlace."); return; }
       if(!url.startsWith("http")){ alert("Ingrese un enlace válido."); return; }
       localStorage.setItem("finalProjectLink", url);
+      if(typeof markProjectSubmitted === 'function') markProjectSubmitted();
       loadProject();
       alert("Proyecto enviado correctamente.");
     }

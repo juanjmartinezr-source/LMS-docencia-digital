@@ -32,3 +32,45 @@ document.addEventListener('DOMContentLoaded', () => {
     location.href = 'login.html';
   });
 });
+
+// ---- Progreso del estudiante ----
+// El progreso real se basa en dos cosas: cuántos de los módulos del curso
+// ya abrió el estudiante (ver sus recursos en curso.html) y si ya entregó
+// el proyecto final (exam.html). Se guarda por usuario en LocalStorage.
+function progressKey(){
+  const user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+  const uid = user ? (user.username || user.id || 'anon') : 'anon';
+  return `hti_progress_${uid}`;
+}
+function loadProgressState(){
+  try{ return JSON.parse(localStorage.getItem(progressKey()) || '{}'); }catch(e){ return {}; }
+}
+function saveProgressState(p){
+  localStorage.setItem(progressKey(), JSON.stringify(p));
+}
+function markModuleViewed(moduleId){
+  const p = loadProgressState();
+  p.modulesViewed = p.modulesViewed || [];
+  const key = String(moduleId);
+  if(!p.modulesViewed.includes(key)) p.modulesViewed.push(key);
+  saveProgressState(p);
+}
+function markProjectSubmitted(){
+  const p = loadProgressState();
+  p.projectSubmitted = true;
+  saveProgressState(p);
+}
+function isModuleViewed(moduleId){
+  const p = loadProgressState();
+  return (p.modulesViewed || []).includes(String(moduleId));
+}
+// totalModules = número de módulos del curso (hoy 5, tomado de modules.json)
+function getProgressSummary(totalModules){
+  const p = loadProgressState();
+  const viewedCount = (p.modulesViewed || []).length;
+  const projectSubmitted = !!p.projectSubmitted;
+  const totalSteps = totalModules + 1; // +1 = entrega del proyecto final
+  const doneSteps = Math.min(viewedCount, totalModules) + (projectSubmitted ? 1 : 0);
+  const percent = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
+  return { viewedCount: Math.min(viewedCount, totalModules), totalModules, projectSubmitted, percent };
+}
